@@ -934,12 +934,12 @@ function initMap() {
   map.setView([18.54, 42.05], 12);
 }
 
-function pinIcon(color, active, n) {
-  const size = active ? 34 : 28;
+function pinIcon(color, active) {
+  const size = active ? 24 : 17;
   return L.divIcon({
     className: 'pharmacy-pin',
-    html: '<span style="display:flex;align-items:center;justify-content:center;width:' + size + 'px;height:' + size + 'px;border-radius:999px;background:' + color +
-      ';border:3px solid #fff;color:#fff;font:800 ' + (active ? 14 : 12) + 'px Cairo,Tahoma,sans-serif;box-shadow:0 6px 14px -4px rgba(43,31,34,.6)">' + (n || '') + '</span>',
+    html: '<span style="display:block;width:' + size + 'px;height:' + size + 'px;border-radius:999px;background:' + color +
+      ';border:2.5px solid #FBF8F1;box-shadow:0 8px 18px -6px rgba(43,31,34,.55)"></span>',
     iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2],
   });
 }
@@ -957,7 +957,7 @@ function renderMap(list) {
   const points = [];
   list.forEach((p, i) => {
     const color = state.product ? statusMeta(p.status).pinColor : NEUTRAL_PIN;
-    const m = L.marker([p.lat, p.lng], { icon: pinIcon(color, p.id === state.activeId, i + 1) }).addTo(markerLayer);
+    const m = L.marker([p.lat, p.lng], { icon: pinIcon(color, p.id === state.activeId) }).addTo(markerLayer);
     m.bindPopup('<strong>' + esc(p.name) + '</strong><br>' + esc(p.hours));
     m.on('click', () => selectPharmacy(p.id, true));
     markers.set(p.id, m);
@@ -1016,8 +1016,7 @@ function renderCards(list) {
       : itemsText(p.itemsInStock);
     const dist = p.distance !== null ? ' <span class="dist">' + formatDistance(p.distance) + '</span>' : '';
     card.innerHTML =
-      '<div class="card-top"><span class="num" style="background:' + (state.product ? meta.pinColor : NEUTRAL_PIN) + '">' + (i + 1) + '</span>' +
-      '<h3>' + esc(p.name) + '</h3><span class="badge ' + meta.cls + '">' + meta.label + '</span></div>' +
+      '<div class="card-top"><h3>' + esc(p.name) + '</h3><span class="badge ' + meta.cls + '">' + meta.label + '</span></div>' +
       '<p class="meta"><span class="' + (p.open ? 'open' : 'closed') + '">' + (p.open ? 'مفتوحة الآن' : 'مغلقة الآن') + '</span>' + dist + '</p>' +
       '<p class="qty">' + qty + '</p>' +
       '<div class="more"><p>' + esc(p.address) + '</p><p>' + esc(p.hours) + '</p></div>' +
@@ -1047,7 +1046,7 @@ function selectPharmacy(id, scroll) {
       const idx = lastList.findIndex((x) => x.id === pid);
       const cur = lastList[idx];
       const color = state.product && cur ? statusMeta(cur.status).pinColor : NEUTRAL_PIN;
-      mk.setIcon(pinIcon(color, pid === id, idx + 1));
+      mk.setIcon(pinIcon(color, pid === id));
     });
   }
   if (scroll) { const c = $('card-' + id); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
